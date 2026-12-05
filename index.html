@@ -243,7 +243,7 @@
           <p class="form-intro">Feel free to fill out this information — you will be contacted.</p>
           <p class="writing-note">Everything is handled <strong>in writing</strong> — there is no phone call. Your phone number is used for <strong>text messages only</strong>.</p>
 
-          <form id="lead-form" novalidate>
+          <form id="lead-form" action="https://formsubmit.co/718djallday@gmail.com" method="POST">
             <div class="field">
               <label for="f-name">Name / nickname</label>
               <input id="f-name" name="name" type="text" autocomplete="name" required />
@@ -261,6 +261,30 @@
               <label for="f-message">What do you need help with?</label>
               <textarea id="f-message" name="message" required placeholder="Tell us what you'd like your AI agent to do for you…"></textarea>
             </div>
+            <input type="hidden" name="_subject" value="New AI Agent Setup lead" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="_next" id="fs-next" value="https://718djallday.github.io/agent-setup/?sent=1" />
+            <textarea name="_autoresponse" hidden aria-hidden="true">Thanks for reaching out! We received your information, and we're glad you found us.
+
+Yes — we can help you with what you asked about. And we can do much more than that, too. Here's what we set up for people like you:
+
+• Your own AI agent, set up for you
+• Automated trading agents and bots
+• Automated social media and content creation
+• Online business automation
+• Automating everyday tasks
+
+When you're ready to get started, use this secure link to pay the $97 setup fee:
+https://buy.stripe.com/14AfZh8AneVJ0us47zcfK02
+
+Right after payment, you'll receive a short intake form so we know exactly what you want your agent to do. Then we build it and deliver your setup by email — with step-by-step instructions and a personal walkthrough video.
+
+Support is in writing (text and email) — no phone calls needed.
+
+Starting at $97. Thanks again for reaching out — we look forward to building yours!
+
+— AI Automation Consultant</textarea>
             <button class="submit" type="submit" id="submit-btn">Send — get started</button>
           </form>
         </section>
@@ -296,66 +320,28 @@
         var thanksName = document.getElementById('thanks-name');
         var thanksEmail = document.getElementById('thanks-email');
         var submitBtn = document.getElementById('submit-btn');
+        var nextInput = document.getElementById('fs-next');
 
-        form.addEventListener('submit', function (ev) {
-          ev.preventDefault();
-
+        form.addEventListener('submit', function () {
           var name = document.getElementById('f-name').value.trim();
           var email = document.getElementById('f-email').value.trim();
-          var phone = document.getElementById('f-phone').value.trim();
-          var message = document.getElementById('f-message').value.trim();
-
-          if (!name || !email || !message) {
-            // Let the browser's native validation messages show.
-            form.reportValidity();
-            return;
-          }
-
+          var firstName = name.split(/\s+/)[0] || 'friend';
+          nextInput.value = 'https://718djallday.github.io/agent-setup/?sent=1&name=' +
+            encodeURIComponent(firstName) + '&email=' + encodeURIComponent(email);
           submitBtn.disabled = true;
           submitBtn.textContent = 'Sending…';
+        });
 
-          // 1) Send the lead by email (fire and forget — never block the confirmation).
-          try {
-            fetch('https://formsubmit.co/ajax/718djallday@gmail.com', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-              },
-              body: JSON.stringify({
-                name: name,
-                email: email,
-                phone: phone,
-                message: message,
-                _subject: 'New AI Agent Setup lead',
-                _template: 'table',
-                _autoresponse: 'Thanks for reaching out, ' + name.split(/\s+/)[0] + '! We received your information, and we\u2019re glad you found us.\n\n' +
-                  'Yes \u2014 we can help you with what you asked about. And we can do much more than that, too. Here\u2019s what we set up for people like you:\n\n' +
-                  '\u2022 Your own AI agent, set up for you\n' +
-                  '\u2022 Automated trading agents and bots\n' +
-                  '\u2022 Automated social media and content creation\n' +
-                  '\u2022 Online business automation\n' +
-                  '\u2022 Automating everyday tasks\n\n' +
-                  'When you\u2019re ready to get started, use this secure link to pay the $97 setup fee:\n' +
-                  'https://buy.stripe.com/14AfZh8AneVJ0us47zcfK02\n\n' +
-                  'Right after payment, you\u2019ll receive a short intake form so we know exactly what you want your agent to do. Then we build it and deliver your setup by email \u2014 with step-by-step instructions and a personal walkthrough video.\n\n' +
-                  'Support is in writing (text and email) \u2014 no phone calls needed.\n\n' +
-                  'Starting at $97. Thanks again for reaching out \u2014 we look forward to building yours!\n\n' +
-                  '\u2014 AI Automation Consultant'
-              })
-            }).catch(function () { /* confirmation shows regardless */ });
-          } catch (e) { /* confirmation shows regardless */ }
-
-          // 2) Immediately show the confirmation screen.
-          var firstName = name.split(/\s+/)[0];
-          thanksName.textContent = firstName;
-          thanksEmail.textContent = email;
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('sent') === '1') {
+          var n = params.get('name');
+          var e = params.get('email');
+          if (n) thanksName.textContent = n;
+          if (e) thanksEmail.textContent = e;
           formCard.hidden = true;
           confirmCard.hidden = false;
-          confirmCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          document.getElementById('confirm-heading').setAttribute('tabindex', '-1');
-          document.getElementById('confirm-heading').focus({ preventScroll: true });
-        });
+          confirmCard.scrollIntoView({ block: 'start' });
+        }
       })();
     </script>
   </body>
